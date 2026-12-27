@@ -15,7 +15,7 @@ jobs:
       - name: Set up project
         run: |
           git clone --depth 1 https://github.com/NeoForgeMDKs/MDK-26.4.1-ModDevGradle mdk
-          unzip -q redeclipse-v2.zip -d port
+          unzip -q "$(ls redeclipse-v*.zip | sort -V | tail -1)" -d port
           rm -rf mdk/src
           cp -r port/src mdk/src
           sed -i 's/^mod_id=.*/mod_id=redeclipse/; s/^neo_version=.*/neo_version=26.4.1.7-beta/' mdk/gradle.properties
