@@ -1,4 +1,5 @@
-name: Build mod
+name: Build
+
 on:
   push:
   workflow_dispatch:
@@ -7,33 +8,20 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '25'
-      - name: Set up project
-        run: |
-          git clone --depth 1 https://github.com/NeoForgeMDKs/MDK-26.4.1-ModDevGradle mdk
-          unzip -q "$(ls redeclipse-v*.zip | sort -V | tail -1)" -d port
-          rm -rf mdk/src
-          cp -r port/src mdk/src
-          sed -i 's/^mod_id=.*/mod_id=redeclipse/; s/^neo_version=.*/neo_version=26.4.1.7-beta/' mdk/gradle.properties
-          printf "\ntasks.withType(JavaCompile).configureEach { options.compilerArgs << '-Xmaxerrs' << '3000' }\n" >> mdk/build.gradle
-      - name: Build
-        run: |
-          set -o pipefail
-          cd mdk
-          chmod +x gradlew
-          ./gradlew build --console=plain 2>&1 | tee ../build-log.txt
-      - name: Save build log
-        if: always()
-        uses: actions/upload-artifact@v4
+
+      - uses: gradle/actions/setup-gradle@v5
         with:
-          name: build-log
-          path: build-log.txt
-      - name: Save jar
-        uses: actions/upload-artifact@v4
+          gradle-version: '9.2.1'
+
+      - run: gradle build
+
+      - uses: actions/upload-artifact@v6
         with:
-          name: mod-jar
-          path: mdk/build/libs/*.jar
+          name: redeclipse-jar
+          path: build/libs/*.jar
